@@ -53,7 +53,7 @@ if __name__ == "__main__":
         'roslaunch',
         launch_file,
         'world_name:=' + world_name,
-        'gui:=' + ("true" if args.gui else "true")
+        'gui:=' + ("true" if args.gui else "false")
     ])
     time.sleep(5)  # sleep to wait until the gazebo being created
     
