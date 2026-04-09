@@ -1,0 +1,89 @@
+Bootstrap: docker
+From: ros:melodic
+%setup
+    mkdir -p ${SINGULARITY_ROOTFS}/jackal_ws/src
+%files
+    . /jackal_ws/src/the-barn-challenge
+%post -c /bin/bash
+    set -e
+    apt -y update
+    apt-get -y install \
+        software-properties-common \
+        curl \
+        wget \
+        build-essential \
+        cmake \
+        git \
+        protobuf-compiler \
+        libprotobuf-dev \
+        libprotoc-dev \
+        python3-pip \
+        python3-venv \
+        ros-melodic-desktop-full \
+        ros-melodic-joint-state-publisher-gui \
+        gazebo9 \
+        libgazebo9-dev \
+        ros-melodic-gazebo-ros \
+        ros-melodic-gazebo-plugins \
+        ros-melodic-navigation \
+        ros-melodic-control-toolbox \
+        ros-melodic-tf2-eigen \
+        ros-melodic-ros-control \
+        ros-melodic-ros-controllers \
+        ros-melodic-move-base \
+        ros-melodic-map-server \
+        ros-melodic-amcl \
+        ros-melodic-global-planner \
+        ros-melodic-dwa-local-planner \
+        ros-melodic-sick-tim \
+        ros-melodic-lms1xx \
+        ros-melodic-velodyne-description \
+        ros-melodic-pointgrey-camera-description \
+        ros-melodic-robot-localization \
+        ros-melodic-twist-mux \
+        ros-melodic-interactive-marker-twist-server \
+        ros-melodic-hector-gazebo-plugins \
+        ros-melodic-teleop-twist-joy
+    # Install Miniconda
+    wget https://repo.anaconda.com/miniconda/Miniconda3-py39_4.12.0-Linux-x86_64.sh -O /tmp/miniconda.sh
+    bash /tmp/miniconda.sh -b -p /opt/miniconda
+    rm /tmp/miniconda.sh
+    export PATH="/opt/miniconda/bin:$PATH"
+    # Create conda env with Python 3.9
+    conda create -y -n safe_control python=3.9
+    # ROS Python venv (system Python 3.6 for ROS melodic)
+    python3 -m venv /venv
+    /venv/bin/pip install --upgrade pip
+    /venv/bin/pip install defusedxml rospkg netifaces numpy pyyaml
+    # Clone Jackal and dependencies
+    cd /jackal_ws/src
+    git clone https://github.com/jackal/jackal.git --branch melodic-devel
+    git clone https://github.com/jackal/jackal_simulator.git --branch melodic-devel
+    git clone https://github.com/jackal/jackal_desktop.git --branch melodic-devel
+    git clone https://github.com/utexas-bwi/eband_local_planner.git
+    git clone https://github.com/mahi-vea/ICRA_sub.git
+    # Build catkin workspace
+    source /opt/ros/melodic/setup.bash
+    source /usr/share/gazebo/setup.sh
+    cd /jackal_ws
+    rosdep init || true
+    rosdep update
+    rosdep install -y --from-paths src --ignore-src --rosdistro melodic || true
+    catkin_make
+    # Install safe_control and ALL dependencies in conda env
+    cd /jackal_ws/src/ICRA_sub/safe_control
+    rm -f setup.py
+    /opt/miniconda/envs/safe_control/bin/pip install --upgrade pip setuptools
+    /opt/miniconda/envs/safe_control/bin/pip install .
+    /opt/miniconda/envs/safe_control/bin/pip install pyyaml rospkg catkin_pkg defusedxml netifaces empy transforms3d
+    # ROS log directory
+    mkdir -p /tmp/ros_logs
+    chmod 777 /tmp/ros_logs
+%environment
+    export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/mesa:/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+    export PATH="/opt/miniconda/envs/safe_control/bin:/opt/miniconda/bin:/venv/bin:/usr/local/bin:$PATH"
+    export ROS_LOG_DIR=/tmp/ros_logs
+    export PYTHONPATH="/jackal_ws/src/ICRA_sub:$PYTHONPATH"
+    export ROS_PACKAGE_PATH="/jackal_ws/src:/opt/ros/melodic/share"
+    export CMAKE_PREFIX_PATH="/jackal_ws/devel:/opt/ros/melodic"
+    export ROS_MASTER_URI=http://localhost:11311

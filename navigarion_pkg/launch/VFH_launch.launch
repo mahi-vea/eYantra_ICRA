@@ -1,0 +1,12 @@
+<launch>
+    <!-- Set navigation parameters -->
+    <rosparam>
+        init_position: [-2, 3, 1.57]
+        goal_position: [0, 10]
+    </rosparam>
+    
+    <!-- Launch the Nav-VFH.py node from navigation_pkg -->
+    <node name="nav_vfh" pkg="navigation_pkg" type="Nav-VFH.py" output="screen">
+        <remap from="/cmd_vel" to="/jackal_velocity_controller/cmd_vel"/>
+    </node>
+</launch>

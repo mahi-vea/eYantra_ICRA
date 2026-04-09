@@ -1,0 +1,26 @@
+<launch>
+  <node pkg="laser_geometry" type="laser_scan_node" name="laser_to_pcl">
+    <remap from="scan" to="/scan"/>
+    <remap from="pcl_out" to="/converted_pcl"/>
+  </node>
+
+  <node pkg="nodelet" type="nodelet" name="euclidean_clustering" 
+        args="standalone jsk_pcl_utils/EuclideanClustering">
+    <remap from="~input" to="/converted_pcl" />
+    <rosparam>
+      tolerance: 0.2
+      min_size: 10
+      max_size: 1000
+    </rosparam>
+  </node>
+
+  <node pkg="nodelet" type="nodelet" name="cluster_decomposer" 
+        args="standalone jsk_pcl_utils/ClusterPointIndicesDecomposer">
+    <remap from="~input" to="/converted_pcl" />
+    <remap from="~target" to="/euclidean_clustering/output" />
+    <rosparam>
+      align_boxes: true
+      use_pca: true
+    </rosparam>
+  </node>
+</launch>
