@@ -53,7 +53,7 @@ if __name__ == "__main__":
         'roslaunch',
         launch_file,
         'world_name:=' + world_name,
-        'gui:=' + ("true" if args.gui else "false")
+        'gui:=' + ("true" if args.gui else "true")
     ])
     time.sleep(5)  # sleep to wait until the gazebo being created
     
@@ -86,17 +86,25 @@ if __name__ == "__main__":
     
     fin_process = subprocess.Popen(
     'source /opt/ros/melodic/setup.bash && '
-    'source /jackal_ws/devel/setup.bash && '
+    'source ~/jackal_ws/devel/setup.bash && '
     'export PATH="/opt/miniconda/envs/safe_control/bin:$PATH" && '
     'export PYTHONPATH=$PYTHONPATH:/jackal_ws/src/ICRA_sub:/jackal_ws/src/ICRA_sub/safe_control && '
     'python3 /jackal_ws/src/ICRA_sub/safe_control/dynamic_env/save.py',
     shell=True,
     executable='/bin/bash'
-)
+    )
+
+    scan_matcher = subprocess.Popen(
+        'source /opt/ros/melodic/setup.bash && '
+        'source ~/jackal_ws/devel/setup.bash && '
+        'roslaunch multi_object_tracking_lidar laser_scan.launch',
+        shell=True,
+        executable='/bin/bash'
+    )
 
     kf_process = subprocess.Popen(
         'source /opt/ros/melodic/setup.bash && '
-        'source /jackal_ws/devel/setup.bash && '
+        'source ~/jackal_ws/devel/setup.bash && '
         'rosrun multi_object_tracking_lidar kf_tracker',
         shell=True,
         executable='/bin/bash'
@@ -172,3 +180,4 @@ if __name__ == "__main__":
     gazebo_process.terminate()
     fin_process.terminate()
     kf_process.terminate()
+    scan_matcher.terminate()
