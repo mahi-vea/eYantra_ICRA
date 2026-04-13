@@ -43,7 +43,8 @@ From: ros:melodic
         ros-melodic-twist-mux \
         ros-melodic-interactive-marker-twist-server \
         ros-melodic-hector-gazebo-plugins \
-        ros-melodic-teleop-twist-joy
+        ros-melodic-teleop-twist-joy \
+        ros-melodic-laser-scan-matcher
     # Install Miniconda
     wget https://repo.anaconda.com/miniconda/Miniconda3-py39_4.12.0-Linux-x86_64.sh -O /tmp/miniconda.sh
     bash /tmp/miniconda.sh -b -p /opt/miniconda
