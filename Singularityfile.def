@@ -81,6 +81,16 @@ From: ros:melodic
     mkdir -p /tmp/ros_logs
     chmod 777 /tmp/ros_logs
 %environment
+    # OpenGL software rendering (fix GLX crash)
+    export LIBGL_ALWAYS_SOFTWARE=1
+    export GALLIUM_DRIVER=llvmpipe
+    export MESA_GL_VERSION_OVERRIDE=3.3
+    export SVGA_VGPU10=0
+
+    # Virtual display fallback
+    export DISPLAY=${DISPLAY:-:0}
+
+    # Existing vars
     export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu/mesa:/usr/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
     export PATH="/opt/miniconda/envs/safe_control/bin:/opt/miniconda/bin:/venv/bin:/usr/local/bin:$PATH"
     export ROS_LOG_DIR=/tmp/ros_logs
